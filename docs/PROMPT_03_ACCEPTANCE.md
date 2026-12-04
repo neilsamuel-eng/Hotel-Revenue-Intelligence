@@ -40,11 +40,11 @@ docker compose -f compose.serving.yaml --env-file data/local/serving.env up -d -
 
 Local TLS uses Caddy's private CA. The browser validation explicitly trusted it only for the test; no OS trust settings changed. Stop the stack with `docker compose -f compose.serving.yaml --env-file data/local/serving.env stop` to retain volumes. The cloud approval packet (private receipt retained locally) covers managed startup, shutdown, rollback and separately authorized teardown.
 
-## Guided demonstration and interview notes
+## Guided demonstration
 
 1. Switch hotel and month on Overview, then export the matching aggregate CSV.
 2. Inspect a date in the pricing calendar and compare levels of historical cancellation risk in Demand & Risk.
 3. In Decision Center, switch between conference, cancellation shock and competitor-rate simulations. Review the baseline, demand assumptions, net revenue interval and displacement probability.
-4. Play the recorded investigation in Revenue Advisor. Explain the parallel evidence paths and the independent validator before the approval pause.
-5. Use a fresh invite on an active live service to approve and roll back the simulated change. Discuss how authorization, exact proposal hashing, the checkpoint and audit transaction interact.
-6. Use Technical Evidence to explain data provenance and model scope. The forecast applies to a single existing conference case. Historical synthetic capacity can differ from real hotel inventory. The static replay can run without backend connectivity.
+4. Play the recorded investigation in Revenue Advisor. Review the parallel evidence paths and the independent validator before the approval pause.
+5. Use a fresh invite on an active live service to approve and roll back the simulated change. Review how authorization, exact proposal hashing, the checkpoint and audit transaction interact.
+6. Open Technical Evidence to review data provenance and model scope. The forecast applies to a single existing conference case. Historical synthetic capacity can differ from real hotel inventory. The static replay can run without backend connectivity.

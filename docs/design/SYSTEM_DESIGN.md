@@ -21,7 +21,7 @@ The historical dataset contains two hotel categories. Capacity, commissions, eve
 ## Architecture decisions
 
 - **Keep the serving path small.** FastAPI hosts the LangGraph workflow and reaches specialist tools over private MCP. Heavy data processing and model training follow a separate path.
-- **Separate live execution and portfolio replay.** The browser can display bundled aggregates and recorded evidence without backend requests. Live investigations require an invitation and server-side quotas.
+- **Separate live execution and recorded replay.** The browser can display bundled aggregates and recorded evidence without backend requests. Live investigations require an invitation and server-side quotas.
 - **Bind actions to approved evidence.** The model selects routes and evidence. Deterministic code checks strategy feasibility and provenance, then the approval and store boundaries enforce ownership, expiry, and idempotent simulated writes.
 - **Keep warehouse claims precise.** DuckDB serves advisor analytics. A separate BigQuery load and reconciliation validated warehouse portability. The managed check provides evidence for the tested inputs and queries.
 - **Preserve reproducibility.** Version model artifacts and retain chronological evaluation, policy fixtures and source provenance. Keep operational inputs and credentials outside the repository.

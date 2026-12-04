@@ -21,7 +21,7 @@
 - ML Insights regenerates ROC, PR, calibration and the 50% confusion matrix from the original chronological holdout. Logistic Regression was reconstructed with the original training inputs and checked against the prior metrics. LightGBM predictions use the registered artifact and calibrator. Browser interactions select from actual batch-scored synthetic examples. Training data and row-level outcomes remain private.
 - Five investigations per invite and global limits remain server-side. The UI reads the remaining count from authenticated responses. Public self-service was evaluated and was left disabled. Opening invite issuance to anonymous users would remove the current operator control against abuse and add a spending exposure.
 - Fifteen Python tests passed, including actual local PostgreSQL and MCP, cross-user scoping, quota enforcement, memory, human approval and simulated rollback. Three existing browser tests passed, and the new mobile ML/architecture test passed with axe. Production build, Ruff and the targeted dbt mart and quality test passed.
-- The recruiter and technical walkthroughs are browser recordings in public mode with no API traffic. The managed evidence video replays complete recorded answers and marks the failed follow-up. It is not a screen recording of every live investigation.
+- The product and technical walkthroughs are browser recordings in public mode with no API traffic. The managed evidence video replays complete recorded answers and marks the failed follow-up. It is not a screen recording of every live investigation.
 
 [Desktop ML screenshot](images/stayline-ml-desktop.png) · [Mobile ML screenshot](images/stayline-ml-mobile.png)
 
@@ -38,7 +38,7 @@ All three walkthrough assets returned HTTP 200 over trusted HTTPS. The testing w
 | --- | --- | --- |
 | SHAP explanation | PASS | An authenticated browser received a Vertex-planned, model_shap-backed answer in 3.707 s. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units, citing mlflow:hotel-decision-models/1. The answer recommends checking lead time when reviewing scores and explains the limits of attribution. The artifact gives 0.4964797906486075. |
 | Cancellation-shock context and recommendation | FAIL | The fresh conference prerequisite ended at planning with model_unavailable and no MCP calls. There was no authenticated strategy in that session to follow up on. The registered model independently calculates EUR 200 nightly, 112 bookings and EUR 10,222.25 expected net room revenue in the shock scenario, versus EUR 13,872.89 at baseline. These are reference values for the live gate. |
-| Recruiter materials | PASS for existing presentation | The architecture explorer presents distinct layers and parallel specialists. ML Insights shows the 7,106-observation holdout, comparison charts and model provenance. Recommended questions cover distinct workflows. The hosted recruiter and architecture videos are walkthroughs, and the managed evidence video is a replay. |
+| Demonstration materials | PASS for existing presentation | The architecture explorer presents distinct layers and parallel specialists. ML Insights shows the 7,106-observation holdout, comparison charts and model provenance. Recommended questions cover distinct workflows. The hosted product and architecture videos are walkthroughs, and the managed evidence video is a replay. |
 | Live recording coverage | FAIL | The authenticated SHAP recording is retained locally at data/local/product-video/managed-shap-live.webm. The cancellation-shock recording shows the prerequisite failure. Complete live recordings for all recommended questions remain unavailable. |
 | Call budget and private access | PASS | Three Vertex calls were observed across the prerequisite and SHAP. The managed validation caps bounded each attempt, and one call remained. A new strategy and follow-up would require up to four calls. Invite redemption showed five investigations and anonymous investigation creation returned HTTP 401. No resources were provisioned or billing settings changed. |
 
@@ -46,6 +46,6 @@ The affected Vertex and investigation tests passed. Prior local PostgreSQL recov
 
 Trusted HTTPS and API health passed after restoring the serving configuration. The guest confirmed automatic poweroff at 9:54:14 PM Pacific on December 3, 2026. A fresh five-investigation invite was delivered separately to the operator in a private local terminal.
 
-## Portfolio release decision
+## Release decision
 
-The owner accepted the remaining cancellation-shock limitation for private portfolio publication on December 3, 2026. The historical full managed acceptance verdict above remains FAIL. The independent artifact calculation verifies the scenario values; the managed follow-up and its recording remain unverified. The separate authenticated SHAP screen recording is included with the three existing walkthroughs.
+The remaining cancellation-shock limitation was accepted for release on December 3, 2026. The historical full managed acceptance verdict above remains FAIL. The independent artifact calculation verifies the scenario values; the managed follow-up and its recording remain unverified. The separate authenticated SHAP screen recording is included with the three existing walkthroughs.

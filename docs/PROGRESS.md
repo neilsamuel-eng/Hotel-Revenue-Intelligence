@@ -64,6 +64,6 @@ Deployed the ML Insights, architecture, quota, workflow telemetry and answer-gro
 
 Authenticated Vertex SHAP passed with lead time at 0.4965 mean absolute attribution in 3.707 s. Three of four approved Vertex calls were observed. The cancellation-shock prerequisite returned model_unavailable, leaving the fresh authenticated follow-up and complete live recording coverage unverified. Overall verdict remains FAIL. [Final audit](PRODUCT_QUALITY_ACCEPTANCE.md#final-bounded-managed-review).
 
-## Portfolio release
+## Release
 
-Owner accepted the unverified cancellation-shock follow-up for private GitHub publication. The historical managed test verdict remains FAIL. The release includes four VM-independent videos and retains the original managed evidence. No application development or Vertex execution was performed for publication.
+The unverified cancellation-shock follow-up was accepted as a known release limitation. The historical managed test verdict remains FAIL. The release includes four VM-independent videos and retains the original managed evidence. No application development or Vertex execution was performed for publication.
