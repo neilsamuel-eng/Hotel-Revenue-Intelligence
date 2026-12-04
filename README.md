@@ -23,11 +23,13 @@ All four WebM files are stored in this private repository. Download them while s
 - **ML and forecasting.** Compares Logistic Regression with calibrated LightGBM on a chronological holdout. The registered model supplies risk estimates, and the live SHAP capture explains what its strongest feature attribution means.
 - **AI Revenue Advisor.** Routes to analytics, model, and policy specialists. The recordings show numerical answers, citations, an explicit abstention and a simulated strategy that requires human approval.
 
-## Architecture
+## Multi-agent AI architecture
 
-![Stayline architecture showing Vertex AI and LangGraph orchestration, parallel analytics, model and policy specialists through private MCP, and the supporting data, ML and retrieval pipelines](docs/images/stayline-architecture.png)
+![Stayline multi-agent workflow showing Vertex AI planning, parallel analytics, model and knowledge specialists, four private MCP servers, evidence evaluation, bounded replanning, and checkpointed approval](docs/images/stayline-agent-architecture.svg)
 
-The advisor streams results through FastAPI. LangGraph and Vertex AI select which private MCP specialists to run in parallel. DuckDB serves analytics, MLflow supplies registered models, and Docling with pgvector supports policy retrieval. PostgreSQL persists scoped checkpoints and audit records. BigQuery was validated separately. [System design](docs/DESIGN.md)
+The LangGraph supervisor uses Vertex AI to classify intent and select tools. The selected specialists run in parallel, then typed state routes evidence to a cited answer, one bounded replan, or Monte Carlo strategy selection. A deterministic critic validates the proposal before a person can approve simulated execution. PostgreSQL checkpoints support resumption, and rollback requires explicit approval.
+
+[System design and data engineering](docs/DESIGN.md) ? [End-to-end system diagram](docs/images/stayline-architecture.png)
 
 ## Measured results
 
