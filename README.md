@@ -6,7 +6,7 @@ Stayline helps a hotel revenue analyst evaluate a conference-weekend room rate a
 
 [Mobile ML Insights screenshot](docs/images/stayline-ml-mobile.png) · [System design](docs/DESIGN.md) · [Acceptance results](docs/PROMPT_03_ACCEPTANCE.md) · [Deployment guide](docs/MANAGED_OPERATIONS.md) · [Security review](docs/SECURITY_MAINTENANCE.md)
 
-## Walkthrough recordings
+## Demonstration Videos
 
 All four WebM files are stored in this private repository. Download them while signed into an authorized GitHub account and open them in a browser or media player. Playback is independent of the Google Cloud VM.
 
@@ -14,8 +14,8 @@ All four WebM files are stored in this private repository. Download them while s
 | --- | --- |
 | [Recruiter walkthrough](ui/public/walkthroughs/recruiter.webm) | Dashboard, ML diagnostics, decision workflow and guided replay. |
 | [Technical architecture walkthrough](ui/public/walkthroughs/architecture.webm) | Interactive diagrams for agents, MCP, retrieval, data, ML and deployment. |
-| [Managed agent demonstration](ui/public/walkthroughs/managed-evidence.webm) | A replay of actual managed answers, including the unanswered follow-up and the expected refund abstention. |
-| [Live SHAP agent execution](ui/public/walkthroughs/managed-shap-live.webm) | Authenticated browser capture of the real Vertex-planned investigation. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units. |
+| [Recorded agent demonstration](ui/public/walkthroughs/managed-evidence.webm) | A replay of actual managed answers, including the unanswered follow-up and the expected refund abstention. |
+| [Genuine live SHAP execution](ui/public/walkthroughs/managed-shap-live.webm) | Authenticated browser capture of the real Vertex-planned investigation. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units. |
 
 ## Demonstrated capabilities
 
@@ -30,6 +30,14 @@ All four WebM files are stored in this private repository. Download them while s
 The LangGraph supervisor uses Vertex AI to classify intent and select tools. The selected specialists run in parallel, then typed state routes evidence to a cited answer, one bounded replan, or Monte Carlo strategy selection. A deterministic critic validates the proposal before a person can approve simulated execution. PostgreSQL checkpoints support resumption, and rollback requires explicit approval.
 
 [System design and data engineering](docs/DESIGN.md) ? [End-to-end system diagram](docs/images/stayline-architecture.png)
+
+## Technical Design Documentation
+
+| Document | Coverage |
+| --- | --- |
+| [System Design](docs/design/SYSTEM_DESIGN.md) | Business workflows, scope, architecture decisions and limitations. |
+| [High-Level Design](docs/design/HLD.md) | Serving components, trust boundaries, data and model pipelines, and deployment model. |
+| [Low-Level Design](docs/design/LLD.md) | APIs, typed graph state, MCP registrations, approval and state recovery. |
 
 ## Measured results
 
