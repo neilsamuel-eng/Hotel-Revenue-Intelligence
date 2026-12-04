@@ -56,3 +56,14 @@ The operator approved the exact plan and up to $2 of managed validation. Persona
 ## Security maintenance checkpoint — PASS
 
 The coordinated LangGraph/checkpoint/PostgreSQL and MCP security upgrade passed local and managed regression, including **15 Python tests**, **three desktop/mobile/accessibility browser tests**, legacy checkpoint compatibility, and an existing-volume pgvector migration. The patched guest retained 45 checkpoint rows, decoded five legacy checkpoints, and completed genuine Vertex execution, API restart, scoped follow-up, approval and simulated rollback. The VM is **TERMINATED**. Residual scanner advisories are documented with their versions and reachability. [Security review](SECURITY_MAINTENANCE.md) · Evidence (private receipt retained locally) · [Prompt 03 acceptance](PROMPT_03_ACCEPTANCE.md).
+## Product-quality upgrade
+
+Deployed the ML Insights, architecture, quota, workflow telemetry and answer-grounding update on the existing VM. Six of seven recommended managed cases produced verified outcomes. Full acceptance remains incomplete on the managed cancellation-shock follow-up and live screen recordings of all questions. [Product acceptance](PRODUCT_QUALITY_ACCEPTANCE.md).
+
+## Final bounded product review
+
+Authenticated Vertex SHAP passed with lead time at 0.4965 mean absolute attribution in 3.707 s. Three of four approved Vertex calls were observed. The cancellation-shock prerequisite returned model_unavailable, leaving the fresh authenticated follow-up and complete live recording coverage unverified. Overall verdict remains FAIL. [Final audit](PRODUCT_QUALITY_ACCEPTANCE.md#final-bounded-managed-review).
+
+## Portfolio release
+
+Owner accepted the unverified cancellation-shock follow-up for private GitHub publication. The historical managed test verdict remains FAIL. The release includes four VM-independent videos and retains the original managed evidence. No application development or Vertex execution was performed for publication.

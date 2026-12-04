@@ -10,6 +10,15 @@ export type AdvisorResult = {
   strategy_hash?: string;
   scenario?: string;
   summary?: string;
+  summary_sources?: string[];
+  kind?: "policy" | "insight";
+  channel_revenue?: {
+    rows: { channel: string; bookings: number; revenue: number }[];
+    start: string;
+    end: string;
+    basis: string;
+    source: string;
+  };
   strategy?: {
     optimized: {
       strategy: { price: number; booking_limit: number };
@@ -25,7 +34,7 @@ export type AdvisorResult = {
     market?: string;
   };
 };
-type Session = { csrf_token: string; hotel: string; can_approve: boolean };
+type Session = { csrf_token: string; hotel: string; can_approve: boolean; remaining_investigations?: number };
 export async function request<T>(
   path: string,
   body: unknown,

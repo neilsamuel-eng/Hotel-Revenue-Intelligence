@@ -2,9 +2,9 @@
 
 Stayline helps a hotel revenue analyst evaluate a conference-weekend room rate and booking limit. It combines booking history, cancellation-risk estimates, and hotel policies to compare expected net room revenue and guest displacement. A recommendation explains its sources and assumptions. Applying it requires approval and affects only simulated inventory.
 
-![Stayline desktop dashboard showing room revenue, demand, and cancellation risk](docs/images/stayline-desktop.png)
+![Stayline ML Insights showing chronological holdout diagnostics and feature importance](docs/images/stayline-ml-desktop.png)
 
-[Mobile screenshot](docs/images/stayline-mobile.png) · [System design](docs/DESIGN.md) · [Acceptance results](docs/PROMPT_03_ACCEPTANCE.md) · [Deployment guide](docs/MANAGED_OPERATIONS.md) · [Security review](docs/SECURITY_MAINTENANCE.md)
+[Mobile ML Insights screenshot](docs/images/stayline-ml-mobile.png) · [System design](docs/DESIGN.md) · [Acceptance results](docs/PROMPT_03_ACCEPTANCE.md) · [Deployment guide](docs/MANAGED_OPERATIONS.md) · [Security review](docs/SECURITY_MAINTENANCE.md)
 
 ## Try the workbench
 
@@ -57,3 +57,21 @@ The conference comparison is a seeded simulation. Capacity, pricing elasticity, 
 
 See [dataset acquisition and attribution](DATASETS.md) and the [local runtime instructions](docs/PROMPT_03_ACCEPTANCE.md#reproduce-the-local-runtime). Use Python 3.11 or 3.12. Spark and Airflow development use Linux or WSL with Java 17. The repository includes the serving dependency lock and Terraform source. Keep raw bookings, trained artifacts, runtime credentials, saved plans and state outside Git. [Deployment and rollback](docs/MANAGED_OPERATIONS.md)
 
+
+
+## Walkthrough recordings
+
+All four WebM files are stored in this private repository. Download them while signed into an authorized GitHub account and open them in a browser or media player. Playback is independent of the Google Cloud VM.
+
+| Recording | What it shows |
+| --- | --- |
+| [Recruiter walkthrough](ui/public/walkthroughs/recruiter.webm) | Dashboard, ML diagnostics, decision workflow and guided replay. |
+| [Technical architecture walkthrough](ui/public/walkthroughs/architecture.webm) | Interactive diagrams for agents, MCP, retrieval, data, ML and deployment. |
+| [Managed agent demonstration](ui/public/walkthroughs/managed-evidence.webm) | A replay of actual managed answers, including the unanswered follow-up and the expected refund abstention. |
+| [Live SHAP agent execution](ui/public/walkthroughs/managed-shap-live.webm) | Authenticated browser capture of the real Vertex-planned investigation. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units. |
+
+## Known limitations
+
+The owner accepted the cancellation-shock follow-up as a portfolio limitation. Six of seven recommended investigations produced verified managed outcomes. The live conference prerequisite in the last review stopped during planning, leaving the follow-up unverified. The registered model separately produced a cancellation-shock estimate, and the managed replay labels the missing live result. These historical measurements and synthetic simulations do not substantiate current hotel demand or real-world revenue uplift.
+
+Live access requires an operator-issued invite and a running VM. The static export and the four recordings can be viewed offline. See the [product acceptance evidence](docs/PRODUCT_QUALITY_ACCEPTANCE.md) and [deployment and restart instructions](docs/MANAGED_OPERATIONS.md).

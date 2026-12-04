@@ -17,3 +17,7 @@ Preserve PostgreSQL volumes and checkpoints through a release. After a database-
 
 Teardown requires explicit authorization and a reviewed destroy plan. Determine what to retain from BigQuery, the private bucket, and the VM disk. Remove the serving workload and dependent resources in dependency order. Keep Terraform state until deletion is verified. Preserve unrelated projects and billing resources.
 
+
+## Product-quality release
+
+The existing guest uses the security Compose override followed by `compose.answer-quality.yaml`. Include both when restarting the reviewed release. The latter selects the tested advisor and web images and leaves the existing PostgreSQL service and its volumes intact. The public demo includes ML Insights and the architecture and video views. Close the VM validation window through the standard stop procedure.

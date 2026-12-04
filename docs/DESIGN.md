@@ -128,3 +128,8 @@ flowchart LR
 - The observed serving footprint and single-host smoke test validate sizing for the tested workload. There is no automatic scale-out or availability claim.
 
 [Final acceptance and measured evidence](PROMPT_03_ACCEPTANCE.md) · [Startup, shutdown and rollback](MANAGED_OPERATIONS.md)
+## Product workflow evidence
+
+The Technical Evidence view includes interactive end-to-end, agent/MCP, knowledge, model, data pipeline, persistence/approval and GCP security diagrams. The live advisor renders only public workflow telemetry emitted by SSE. Its timings measure elapsed wall time from stream processing and its tool labels identify observed calls. Public demonstrations use recorded evidence and aggregate data. They make no live backend requests.
+
+The ML Insights view evaluates both cancellation models on the original chronological holdout. Scoped browser inputs select from artifact-scored profiles. It does not expose raw predictions for individual real bookings or upload browser inputs to a scoring endpoint. [Product acceptance and evidence](PRODUCT_QUALITY_ACCEPTANCE.md)

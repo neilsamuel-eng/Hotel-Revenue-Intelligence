@@ -41,7 +41,14 @@ def test_model_selected_routes_and_rule_checked_replanning():
             if name == "channel_metrics":
                 if self.calls.count(name) == 1:
                     raise ToolFailure("bounded test failure")
-                return {"rows": [{"channel": "Direct"}], "source": "warehouse:channels"}
+                return {
+                    "rows": [{"channel": "Direct", "revenue": 120.0, "bookings": 2}],
+                    "start": "2017-08-01",
+                    "end": "2017-08-31",
+                    "currency": "EUR",
+                    "basis": "Arrival cohort",
+                    "source": "warehouse:channels",
+                }
             if name == "search_policies":
                 return {
                     "abstained": False,
@@ -80,6 +87,10 @@ def test_model_selected_routes_and_rule_checked_replanning():
             assert state["result"]["planning"] == "vertex"
             assert state["result"]["selected_tools"] == [selected]
             assert state["result"]["status"] == "answered"
+            if selected == "channel_metrics":
+                assert "Direct" in state["result"]["summary"]
+                assert "EUR 120.00" in state["result"]["summary"]
+                assert state["result"]["channel_revenue"]["rows"][0]["bookings"] == 2
         assert tools.calls == ["channel_metrics", "channel_metrics", "search_policies"]
         assert sum("failed" in request for request in requests) == 1
 
@@ -108,3 +119,34 @@ def test_model_cannot_expand_retry_scope_or_invent_claims():
             await advisor.plan("Optimize the rate", {})
 
     asyncio.run(exercise())
+
+
+def test_validation_cap_counts_attempts_before_provider_response(monkeypatch):
+    from hotel_studio import vertex_advisor
+
+    attempts = []
+
+    class Transport:
+        def __init__(self, credentials, **options):
+            pass
+
+        def post(self, *args, **kwargs):
+            attempts.append(1)
+            raise OSError("transport failed after dispatch")
+
+    monkeypatch.setenv("HOTEL_ADVISOR_MODE", "vertex")
+    monkeypatch.setenv("HOTEL_VERTEX_PROJECT", "hotel-revenue-test")
+    monkeypatch.setenv("HOTEL_VERTEX_MODEL", "gemini-test")
+    monkeypatch.setenv("HOTEL_VERTEX_VALIDATION_CALLS", "4")
+    monkeypatch.setattr(
+        vertex_advisor, "default", lambda **_: (object(), "hotel-revenue-test")
+    )
+    monkeypatch.setattr(vertex_advisor, "AuthorizedSession", Transport)
+    advisor = vertex_advisor.configured_advisor()
+    assert advisor is not None
+    for _ in range(4):
+        with pytest.raises(OSError):
+            advisor.generate("instructions", {}, {})
+    with pytest.raises(VertexFailure, match="limit reached"):
+        advisor.generate("instructions", {}, {})
+    assert len(attempts) == 4

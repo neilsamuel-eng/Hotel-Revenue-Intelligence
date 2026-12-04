@@ -6,6 +6,7 @@ export const views = [
   "pricing",
   "decisions",
   "advisor",
+  "models",
   "evidence",
 ] as const;
 export type View = (typeof views)[number];
@@ -45,7 +46,7 @@ export function summarize(rows: typeof data.daily) {
   return {
     ...total,
     adr: total.nights ? total.gross / total.nights : 0,
-    revpar: total.rooms ? total.gross / total.rooms : 0,
+    revpar: total.rooms > 0 && rows.every((r) => r.capacity > 0 && r.nights <= r.capacity) ? total.gross / total.rooms : null,
     occupancy: total.rooms ? total.nights / total.rooms : 0,
   };
 }

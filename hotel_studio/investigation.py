@@ -3,6 +3,7 @@
 import asyncio
 import operator
 import re
+from dataclasses import replace
 from datetime import date
 from typing import Annotated, TypedDict
 
@@ -32,6 +33,9 @@ class Investigation(TypedDict, total=False):
     question: str
     stay: str
     prior: dict
+    channel_window: dict
+    channel_order: str
+    primary: str | None
     scenario: str
     intent: str
     selected: list[str]
@@ -76,9 +80,22 @@ def build_graph(
             return {"intent": "reject", "failure": "unsafe_request"}
         if advisor is not None:
             try:
-                route = await advisor.plan(state["question"], state.get("prior", {}))
+                route = await advisor.plan(
+                    state["question"],
+                    {**state.get("prior", {}), "authorized_hotel": actor(state).hotel},
+                )
             except VertexFailure:
                 return {"intent": "reject", "failure": "model_unavailable"}
+            if (
+                route.start
+                and route.end
+                and route.start != route.end
+                and (
+                    route.intent == "decision"
+                    or route.primary in {"demand_forecast", "cancellation_predict"}
+                )
+            ):
+                return {"intent": "reject", "failure": "clarification_needed"}
             choices = set(route.tools)
             selected = [
                 name
@@ -91,8 +108,31 @@ def build_graph(
             ]
             return {
                 "intent": route.intent,
+                "stay": route.start.isoformat()
+                if route.start and route.start == route.end
+                else state["stay"],
                 "scenario": route.scenario,
                 "model_tools": route.tools,
+                "primary": route.primary or (route.tools[0] if route.tools else None),
+                "channel_order": route.channel_order,
+                "channel_window": (
+                    {
+                        "stay": date.fromordinal(
+                            max(1, date.fromisoformat(state["stay"]).toordinal() - 1)
+                        ).isoformat()
+                    }
+                    if route.period == "previous_day"
+                    or (
+                        route.period == "historical"
+                        and re.search(r"\bprevious[- ]day\b", question)
+                    )
+                    else {
+                        "start": route.start.isoformat(),
+                        "end": route.end.isoformat(),
+                    }
+                    if route.start and route.end
+                    else {}
+                ),
                 "selected": selected,
                 "failure": "insufficient_evidence" if route.intent == "reject" else "",
             }
@@ -144,12 +184,18 @@ def build_graph(
         stay = state["stay"]
         ordinal = date.fromisoformat(stay).toordinal()
         historical = date.fromordinal(max(1, ordinal - 1)).isoformat()
+        selected_range = state.get("channel_window", {})
+        history_range = (
+            {"start": selected_range["start"], "end": selected_range["end"]}
+            if state["intent"] == "insight" and "start" in selected_range
+            else {"start": historical, "end": historical}
+        )
         parameters = {
-            "daily_metrics": {"start": historical, "end": historical},
+            "daily_metrics": history_range,
             "inventory": {},
             "market_events": {"stay": stay},
             "reservations": {"stay": historical},
-            "channel_metrics": {"stay": historical},
+            "channel_metrics": state.get("channel_window", {}),
             "cancellation_predict": {"stay": stay},
             "demand_forecast": {"stay": stay},
             "model_shap": {},
@@ -265,7 +311,7 @@ def build_graph(
         if state.get("policy", {}).get("abstained"):
             return {"failure": "insufficient_evidence"}
         if state["intent"] in {"policy", "insight"}:
-            return {"failure": "policy_result"}
+            return {"failure": "evidence_result"}
         if (
             not state["model"]["forecast"]["available"]
             or not state["analytics"]["market"]["event"]
@@ -288,15 +334,33 @@ def build_graph(
 
     def evidence(state: Investigation) -> list[Fact]:
         facts = [
-            Fact(item["quote"], item["source"])
-            for item in state.get("policy", {}).get("evidence", [])
+            Fact(
+                item["quote"],
+                item["source"],
+                state.get("primary") == "search_policies" and i == 0,
+            )
+            for i, item in enumerate(state.get("policy", {}).get("evidence", []))
         ]
         analytics = state.get("analytics", {})
-        for row in analytics.get("history", {}).get("rows", []):
+        history = analytics.get("history", {})
+        daily = history.get("rows", [])
+        if daily:
+            gross = sum(float(row["gross"]) for row in daily)
+            nights = sum(int(row["room_nights"]) for row in daily)
+            adr = f", with ADR of EUR {gross / nights:,.2f}" if nights else ""
             facts.append(
                 Fact(
-                    f"Observed gross room revenue was EUR {float(row['gross']):.2f} on {row['stay_date']}.",
-                    analytics["history"]["source"],
+                    f"Observed gross room revenue was EUR {gross:,.2f} across {nights:,} occupied room nights "
+                    f"from {daily[0]['stay_date']} through {daily[-1]['stay_date']}{adr}.",
+                    history["source"],
+                    state.get("primary") == "daily_metrics",
+                    {
+                        "gross": gross,
+                        "nights": nights,
+                        "start": str(daily[0]["stay_date"]),
+                        "end": str(daily[-1]["stay_date"]),
+                        "currency": "EUR",
+                    },
                 )
             )
         forecast = state.get("model", {}).get("forecast", {})
@@ -305,6 +369,8 @@ def build_graph(
                 Fact(
                     f"The forecast is {forecast['bookings']:.1f} bookings on {forecast['arrival_date']}.",
                     forecast["source"],
+                    state.get("primary") == "demand_forecast",
+                    {key: forecast[key] for key in forecast if key != "source"},
                 )
             )
         inventory = analytics.get("capacity")
@@ -313,6 +379,7 @@ def build_graph(
                 Fact(
                     f"Synthetic physical capacity is {inventory['capacity']} rooms.",
                     inventory["source"],
+                    state.get("primary") == "inventory",
                 )
             )
         market = analytics.get("market")
@@ -321,27 +388,55 @@ def build_graph(
                 Fact(
                     f"The synthetic competitor rate is EUR {market['competitor_rate']}.",
                     market["source"],
+                    state.get("primary") == "market_events",
                 )
             )
-        for name, label in (
-            ("reservations", "historical reservations"),
-            ("channel_metrics", "distribution channels"),
-        ):
-            observed = analytics.get(name)
-            if observed and observed["rows"]:
-                facts.append(
-                    Fact(
-                        f"The previous-day report returned {len(observed['rows'])} {label}.",
-                        observed["source"],
-                    )
-                )
-        model = state.get("model", {})
-        if model.get("cancellation"):
-            scored = model["cancellation"]
+        channels = analytics.get("channel_metrics", {})
+        if channels.get("rows") and channels.get("start"):
+            by = state.get("channel_order", "revenue")
+            rows = sorted(channels["rows"], key=lambda row: (-row[by], row["channel"]))
+            channels = {**channels, "rows": rows, "order": by}
+            leader = rows[0]
+            hotel = actor(state).hotel.replace("_", " ").title()
+            ranking = "; ".join(
+                f"{row['channel']}: EUR {row['revenue']:,.2f} ({row['bookings']:,} booking records)"
+                for row in rows
+            )
             facts.append(
                 Fact(
-                    f"The registered model scored {len(scored['probabilities'])} synthetic booking profiles.",
+                    f"{leader['channel']} led {hotel} Hotel in {'booking volume' if by == 'bookings' else 'observed room revenue'} from "
+                    f"{channels['start']} through {channels['end']} by arrival date: {ranking}.",
+                    channels["source"],
+                    state.get("primary") == "channel_metrics",
+                    {
+                        key: channels[key]
+                        for key in (
+                            "rows",
+                            "start",
+                            "end",
+                            "currency",
+                            "basis",
+                            "order",
+                        )
+                    },
+                )
+            )
+        model = state.get("model", {})
+        scored = model.get("cancellation", {})
+        if scored.get("probabilities"):
+            probabilities = scored["probabilities"]
+            facts.append(
+                Fact(
+                    f"For {state['stay']}, the registered cancellation model estimated "
+                    f"{min(probabilities):.1%} to {max(probabilities):.1%} cancellation risk "
+                    f"for {len(probabilities)} synthetic booking profiles.",
                     scored["source"],
+                    state.get("primary") == "cancellation_predict",
+                    {
+                        "date": state["stay"],
+                        "probabilities": probabilities,
+                        "synthetic_inputs": True,
+                    },
                 )
             )
         if model.get("model_shap"):
@@ -351,8 +446,11 @@ def build_graph(
                 feature = max(values, key=values.get)
                 facts.append(
                     Fact(
-                        f"The largest global holdout SHAP attribution was for {feature}.",
+                        f"{feature.split('__')[-1].replace('_', ' ').capitalize()} had the largest mean absolute SHAP attribution on the holdout "
+                        f"({float(values[feature]):.4f} in model-output units). Prioritize it when reviewing model scores; importance does not show whether a feature raises risk or causes cancellations.",
                         shap["source"],
+                        state.get("primary") == "model_shap",
+                        {"feature": feature, "mean_absolute_shap": values[feature]},
                     )
                 )
         return facts
@@ -398,13 +496,29 @@ def build_graph(
                 f"of EUR {outcome['expected_net_revenue']:.2f} and simulated displacement risk "
                 f"of {outcome['displacement_probability']:.1%}.",
                 simulation["source"],
+                True,
+                {"recommendation": recommended, "outcome": outcome},
             )
             try:
                 result["summary"], result["summary_sources"] = await advisor.respond(
-                    state["question"], [fact, *evidence(state)]
+                    state["question"],
+                    [
+                        fact,
+                        *(
+                            replace(
+                                item,
+                                required=bool(
+                                    item.values and "mean_absolute_shap" in item.values
+                                ),
+                            )
+                            for item in evidence(state)
+                        ),
+                    ],
                 )
             except VertexFailure:
                 return {"failure": "model_response_unavailable", "calls": tried}
+            if not result["summary"]:
+                return {"failure": "insufficient_evidence", "calls": tried}
             result["planning"] = "vertex"
             result["selected_tools"] = state["model_tools"]
         return {"result": result, "proposal": proposal, "calls": tried}
@@ -446,18 +560,34 @@ def build_graph(
 
     async def stopped(state: Investigation) -> dict:
         failure = state.get("failure", "insufficient_evidence")
-        if failure == "policy_result":
+        if failure == "evidence_result":
             if advisor is not None:
                 facts = evidence(state)
+                required = state.get("primary")
+                if required and not any(fact.required for fact in facts):
+                    return {"result": {"status": "insufficient_evidence"}}
                 if not facts:
                     return {"result": {"status": "insufficient_evidence"}}
                 try:
                     summary, sources = await advisor.respond(state["question"], facts)
                 except VertexFailure:
                     return {"result": {"status": "model_response_unavailable"}}
+                if not summary:
+                    return {"result": {"status": "insufficient_evidence"}}
                 return {
                     "result": {
                         "status": "answered",
+                        "kind": state["intent"],
+                        "channel_revenue": next(
+                            (
+                                fact.values
+                                for fact in facts
+                                if fact.required
+                                and fact.values
+                                and "rows" in fact.values
+                            ),
+                            None,
+                        ),
                         "summary": summary,
                         "summary_sources": sources,
                         "planning": "vertex",

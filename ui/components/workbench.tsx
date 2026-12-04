@@ -30,6 +30,8 @@ import { Card, Button, cn } from "./ui";
 import { PaceChart, RevenueChart } from "./charts";
 import { DecisionCenter } from "./decision-center";
 import { Advisor } from "./advisor";
+import { ModelInsights } from "./model-insights";
+import { ArchitectureExplorer } from "./architecture-explorer";
 
 const nav = [
   ["overview", "Overview", LayoutDashboard],
@@ -37,6 +39,7 @@ const nav = [
   ["pricing", "Pricing Calendar", CalendarDays],
   ["decisions", "Decision Center", ClipboardCheck],
   ["advisor", "Revenue Advisor", Sparkles],
+  ["models", "ML Insights", ChartNoAxesCombined],
 ] as const;
 const route = (view: string) => (view === "overview" ? "/" : "/" + view + "/");
 const titles: Record<View, string> = {
@@ -45,6 +48,7 @@ const titles: Record<View, string> = {
   pricing: "Pricing calendar",
   decisions: "Decision center",
   advisor: "AI Revenue Advisor",
+  models: "Machine Learning Insights",
   evidence: "Technical evidence",
 };
 
@@ -234,9 +238,9 @@ export function Workbench({ view }: { view: View }) {
                 />
                 <Metric
                   title="Modeled RevPAR"
-                  value={money(totals.revpar, 2)}
+                  value={totals.revpar === null ? "Unavailable" : money(totals.revpar, 2)}
                   Icon={Percent}
-                  detail="Uses synthetic room capacity"
+                  detail={totals.revpar === null ? "Occupied nights exceed assumed capacity" : "Uses synthetic room capacity"}
                 />
               </div>
               <div className="dashboard-grid">
@@ -409,6 +413,18 @@ export function Workbench({ view }: { view: View }) {
           )}
           {view === "decisions" && <DecisionCenter />}
           {view === "advisor" && <Advisor />}
+          {view === "models" && <ModelInsights />}
+          {view === "evidence" && <ArchitectureExplorer />}
+          {view === "evidence" && (
+            <Card>
+              <h2>Product walkthroughs</h2>
+              <p>Recorded screen walkthroughs. The product tour shows the public demo and its guided replay.</p>
+              <div className="product-grid two">
+                <div><h3>Recruiter walkthrough</h3><video controls preload="none" width="100%" aria-label="Recruiter walkthrough" src="/walkthroughs/recruiter.webm" /></div>
+                <div><h3>Technical architecture</h3><video controls preload="none" width="100%" aria-label="Technical architecture walkthrough" src="/walkthroughs/architecture.webm" /></div><div><h3>Managed answer evidence replay</h3><p>Actual managed answers and the incomplete follow-up check.</p><video controls preload="none" width="100%" aria-label="Managed answer evidence replay" src="/walkthroughs/managed-evidence.webm" /></div>
+              </div>
+            </Card>
+          )}
           {view === "evidence" && (
             <>
               <Heading

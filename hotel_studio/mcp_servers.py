@@ -225,12 +225,22 @@ class ToolServices:
 
         @server.tool(structured_output=True)
         async def channel_metrics(
-            hotel: Hotel, stay: date, credential: str
+            hotel: Hotel,
+            credential: str,
+            stay: date | None = None,
+            start: date | None = None,
+            end: date | None = None,
         ) -> dict[str, Any]:
-            """Aggregate historical bookings and room revenue by observed distribution channel."""
+            """Rank distribution channels by observed room revenue for an arrival date range."""
             await self.actor(credential, hotel)
+            if stay is not None:
+                if start is not None or end is not None:
+                    raise ValueError("Use a single arrival date or a range")
+                start = end = stay
+            if (start is None) != (end is None) or (start and end and start > end):
+                raise ValueError("Invalid arrival period")
             return await asyncio.to_thread(
-                self.analytics.bookings, hotel, stay, channels=True
+                self.analytics.channel_revenue, hotel, start, end
             )
 
         @server.tool(structured_output=True)

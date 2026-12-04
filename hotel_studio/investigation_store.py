@@ -85,6 +85,18 @@ class InvestigationStore:
         if row is None:
             raise PermissionError("Expired session")
 
+    async def remaining(self, actor: Principal) -> int:
+        async with self.pool.connection() as conn:
+            row = await (
+                await conn.execute(
+                    "SELECT investigations FROM studio_invite WHERE id=%s AND hotel=%s AND used AND expires>now()",
+                    (actor.user, actor.hotel),
+                )
+            ).fetchone()
+        if row is None:
+            raise PermissionError("Expired session")
+        return max(0, 5 - row[0])
+
     async def create(self, actor: Principal) -> str:
         now = datetime.now(timezone.utc)
         investigation = uuid4().hex

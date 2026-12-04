@@ -1,4 +1,4 @@
-﻿.venv/
+.venv/
 .uv-cache/
 __pycache__/
 .pytest_cache/
@@ -63,3 +63,12 @@ playwright-report/
 /docs/evidence/investigation-acceptance.json
 /docs/CLOUD_APPROVAL.md
 
+# Private recordings, invitation material and scanned operational evidence
+*.har
+*.tfplan.*
+*tfplan*
+/docs/evidence/private/
+/docs/evidence/raw/
+*invite-token*
+*review-invite*
+gitleaks-report*.json

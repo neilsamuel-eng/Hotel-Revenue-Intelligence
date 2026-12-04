@@ -6,7 +6,7 @@ daily as (
 select d.*, i.currency, i.capacity, i.commission,
        occupied_room_nights * 1.0 / nullif(i.capacity,0) as synthetic_capacity_occupancy,
        gross_revenue / nullif(occupied_room_nights,0) as adr,
-       gross_revenue / nullif(i.capacity,0) as synthetic_capacity_revpar,
+       case when occupied_room_nights <= i.capacity then gross_revenue / nullif(i.capacity,0) end as synthetic_capacity_revpar,
        gross_revenue * (1 - i.commission) as modeled_net_room_revenue
 from daily d join {{ ref('dim_hotel') }} i on i.hotel_id = d.hotel_id
 

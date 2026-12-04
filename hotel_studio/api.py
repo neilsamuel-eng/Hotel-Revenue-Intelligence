@@ -6,6 +6,7 @@ import os
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date
+from time import perf_counter
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response
@@ -156,6 +157,7 @@ def create_app() -> FastAPI:
         return {
             "hotel": actor.hotel,
             "can_approve": actor.write,
+            "remaining_investigations": await runtime.store.remaining(actor),
             "csrf_token": runtime.security.issue(actor, "csrf", 3600),
         }
 
@@ -170,9 +172,22 @@ def create_app() -> FastAPI:
                 configuration(body.follow_up)
             )
             result = prior_state.values.get("result", {})
-            if result.get("scenario"):
+            if result.get("status") in {
+                "answered",
+                "approval_required",
+                "applied",
+                "rolled_back",
+                "declined",
+            }:
                 prior = {
-                    "scenario": result["scenario"],
+                    "scenario": result.get("scenario"),
+                    "question": prior_state.values["question"],
+                    "kind": result.get("kind"),
+                    "channel_period": {
+                        key: result["channel_revenue"][key] for key in ("start", "end")
+                    }
+                    if result.get("channel_revenue")
+                    else None,
                     "parent": body.follow_up,
                     "stay": prior_state.values["stay"],
                 }
@@ -195,7 +210,10 @@ def create_app() -> FastAPI:
         await request.app.state.graph.aupdate_state(
             configuration(investigation), initial, as_node="__start__"
         )
-        return {"investigation_id": investigation}
+        return {
+            "investigation_id": investigation,
+            "remaining_investigations": await runtime.store.remaining(actor),
+        }
 
     @app.get("/investigations/{investigation}/events")
     async def events(investigation: Identifier, request: Request, actor: Actor):
@@ -209,6 +227,7 @@ def create_app() -> FastAPI:
 
         async def stream():
             sequence = after
+            started = perf_counter()
             try:
                 async with lock(investigation):
                     snapshot = await graph.aget_state(config)
@@ -221,7 +240,20 @@ def create_app() -> FastAPI:
                                     if node.startswith("__"):
                                         continue
                                     sequence += 1
-                                    yield event("progress", {"stage": node}, sequence)
+                                    update = step[node] or {}
+                                    yield event(
+                                        "progress",
+                                        {
+                                            "stage": node,
+                                            "elapsed_ms": round(
+                                                (perf_counter() - started) * 1000
+                                            ),
+                                            "specialists": update.get("selected", []),
+                                            "tools": update.get("calls", []),
+                                            "replans": update.get("replans", 0),
+                                        },
+                                        sequence,
+                                    )
                         snapshot = await graph.aget_state(config)
                     result = snapshot.values.get(
                         "result", {"status": "insufficient_evidence"}

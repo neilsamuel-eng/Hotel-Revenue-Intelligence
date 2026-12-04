@@ -41,33 +41,58 @@ class HistoricalAnalytics:
         raw["booking_id"] = "hbd-" + raw.index.astype(str)
         return raw
 
-    def bookings(
-        self, hotel: str, stay: date, limit: int = 20, *, channels: bool = False
-    ) -> dict:
+    def bookings(self, hotel: str, stay: date, limit: int = 20) -> dict:
         with duckdb.connect(str(self.root / "hotel.duckdb"), read_only=True) as conn:
             catalog = (
                 conn.execute("SELECT current_database()")
                 .fetchone()[0]
                 .replace('"', '""')
             )
-            if channels:
-                conn.register("booking_channels", self.channels)
-                sql = f"""SELECT c.distribution_channel, count(*) AS bookings,
-                        sum(f.observed_room_revenue) AS gross_revenue
-                        FROM "{catalog}".hotel.fct_bookings f JOIN booking_channels c USING(booking_id)
-                        WHERE f.hotel_id = ? AND f.arrival = ? GROUP BY 1 ORDER BY 1 LIMIT ?"""
-            else:
-                sql = f"""SELECT booking_id, lead_time, nights, canceled FROM "{catalog}".hotel.fct_bookings
-                        WHERE hotel_id=? AND arrival=? ORDER BY booking_id LIMIT ?"""
-            result = conn.execute(sql, [hotel, stay, limit])
+            result = conn.execute(
+                f"""SELECT booking_id, lead_time, nights, canceled FROM "{catalog}".hotel.fct_bookings
+                   WHERE hotel_id=? AND arrival=? ORDER BY booking_id LIMIT ?""",
+                [hotel, stay, limit],
+            )
             columns = [item[0] for item in result.description]
             rows = [dict(zip(columns, row, strict=True)) for row in result.fetchall()]
-        source = (
-            "warehouse:fct_bookings+licensed_channel_labels"
-            if channels
-            else "warehouse:fct_bookings"
-        )
-        return {"rows": rows, "source": source, "historical": True}
+        return {"rows": rows, "source": "warehouse:fct_bookings", "historical": True}
+
+    def channel_revenue(self, hotel: str, start: date | None, end: date | None) -> dict:
+        with duckdb.connect(str(self.root / "hotel.duckdb"), read_only=True) as conn:
+            conn.register("booking_channels", self.channels)
+            catalog = (
+                conn.execute("SELECT current_database()")
+                .fetchone()[0]
+                .replace('"', '""')
+            )
+            result = conn.execute(
+                f"""WITH cohort AS (
+                    SELECT COALESCE(NULLIF(c.distribution_channel, ''), 'Unknown') AS channel,
+                        arrival, observed_room_revenue
+                    FROM "{catalog}".hotel.fct_bookings f LEFT JOIN booking_channels c USING (booking_id)
+                    WHERE f.hotel_id = ? AND (? IS NULL OR arrival >= ?)
+                        AND (? IS NULL OR arrival <= ?)
+                )
+                SELECT channel, count(*) AS bookings,
+                    round(coalesce(sum(observed_room_revenue), 0), 2) AS revenue,
+                    min(min(arrival)) OVER () AS first_arrival,
+                    max(max(arrival)) OVER () AS last_arrival
+                FROM cohort GROUP BY channel ORDER BY revenue DESC, channel""",
+                [hotel, start, start, end, end],
+            ).fetchall()
+        rows = [
+            {"channel": channel, "bookings": bookings, "revenue": float(revenue)}
+            for channel, bookings, revenue, _, _ in result
+        ]
+        return {
+            "rows": rows,
+            "hotel": hotel,
+            "start": (start or result[0][3]).isoformat() if result else None,
+            "end": (end or result[0][4]).isoformat() if result else None,
+            "currency": "EUR",
+            "basis": "Arrival-date cohorts. Revenue covers full stays; booking counts include cancellations.",
+            "source": "warehouse:fct_bookings+licensed_channel_labels",
+        }
 
     def inventory(self, hotel: str) -> dict:
         return {

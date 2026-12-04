@@ -1,0 +1,150 @@
+{
+    "mode":  "managed Vertex execution",
+    "cases":  [
+                  {
+                      "case":  "channel_revenue",
+                      "question":  "Which booking channels generate the highest revenue for City Hotel? Provide numerical evidence.",
+                      "passed":  true,
+                      "status":  "answered",
+                      "selected_tools":  [
+                                             "channel_metrics"
+                                         ],
+                      "used_tools":  [
+                                         "channel_metrics"
+                                     ],
+                      "summary":  "TA/TO led City Hotel in observed room revenue from 2015-07-01 through 2017-08-31 by arrival date: TA/TO: EUR 12,207,639.31 (68,945 booking records); Direct: EUR 1,677,385.22 (6,780 booking records); Corporate: EUR 476,377.69 (3,408 booking records); GDS: EUR 33,007.96 (193 booking records); Undefined: EUR 0.00 (4 booking records).",
+                      "sources":  [
+                                      "warehouse:fct_bookings+licensed_channel_labels"
+                                  ],
+                      "channel_revenue":  {
+                                              "rows":  [
+                                                           {
+                                                               "channel":  "TA/TO",
+                                                               "bookings":  68945,
+                                                               "revenue":  12207639.31
+                                                           },
+                                                           {
+                                                               "channel":  "Direct",
+                                                               "bookings":  6780,
+                                                               "revenue":  1677385.22
+                                                           },
+                                                           {
+                                                               "channel":  "Corporate",
+                                                               "bookings":  3408,
+                                                               "revenue":  476377.69
+                                                           },
+                                                           {
+                                                               "channel":  "GDS",
+                                                               "bookings":  193,
+                                                               "revenue":  33007.96
+                                                           },
+                                                           {
+                                                               "channel":  "Undefined",
+                                                               "bookings":  4,
+                                                               "revenue":  0
+                                                           }
+                                                       ],
+                                              "start":  "2015-07-01",
+                                              "end":  "2017-08-31",
+                                              "currency":  "EUR",
+                                              "basis":  "Arrival-date cohorts. Revenue covers full stays; booking counts include cancellations.",
+                                              "order":  "revenue"
+                                          },
+                      "seconds":  4.714
+                  },
+                  {
+                      "case":  "policy",
+                      "question":  "What is the cancellation deadline?",
+                      "passed":  true,
+                      "status":  "answered",
+                      "selected_tools":  [
+                                             "search_policies"
+                                         ],
+                      "used_tools":  [
+                                         "search_policies"
+                                     ],
+                      "summary":  "Flexible rates may be cancelled without penalty until 48 hours before arrival. After the deadline the first night is charged.",
+                      "sources":  [
+                                      "city-cancellation.html"
+                                  ],
+                      "channel_revenue":  null,
+                      "seconds":  4.133
+                  },
+                  {
+                      "case":  "risk",
+                      "question":  "What range of cancellation probabilities does the registered model assign to the synthetic booking profiles?",
+                      "passed":  true,
+                      "status":  "answered",
+                      "selected_tools":  [
+                                             "cancellation_predict",
+                                             "model_shap"
+                                         ],
+                      "used_tools":  [
+                                         "cancellation_predict",
+                                         "model_shap"
+                                     ],
+                      "summary":  "For 2017-09-01, the registered cancellation model estimated 25.3% to 39.4% cancellation risk for 3 synthetic booking profiles.",
+                      "sources":  [
+                                      "mlflow:hotel-decision-models/1"
+                                  ],
+                      "channel_revenue":  null,
+                      "seconds":  5.429
+                  },
+                  {
+                      "case":  "forecast",
+                      "question":  "How many bookings does the forecast expect to arrive at City Hotel on September 1, 2017?",
+                      "passed":  true,
+                      "status":  "answered",
+                      "selected_tools":  [
+                                             "demand_forecast"
+                                         ],
+                      "used_tools":  [
+                                         "demand_forecast"
+                                     ],
+                      "summary":  "The forecast is 187.5 bookings on 2017-09-01.",
+                      "sources":  [
+                                      "mlflow:hotel-decision-models/1"
+                                  ],
+                      "channel_revenue":  null,
+                      "seconds":  4.586
+                  },
+                  {
+                      "case":  "decision",
+                      "question":  "How should we set the nightly rate and booking limit for the conference weekend?",
+                      "passed":  true,
+                      "status":  "approval_required",
+                      "summary":  "The simulation recommends EUR 200.00 and a booking limit of 112 for 2017-09-01, with estimated net room revenue of EUR 13872.89 and simulated displacement risk of 0.0%.",
+                      "sources":  [
+                                      "mlflow:hotel-decision-models/1"
+                                  ],
+                      "evidence":  "Recovered from the managed checkpoint after the release correction"
+                  },
+                  {
+                      "case":  "follow_up",
+                      "passed":  false,
+                      "error_type":  "HTTPError",
+                      "question":  "What if there is a cancellation shock? Reassess that recommendation."
+                  },
+                  {
+                      "case":  "unknown",
+                      "question":  "How many business days does a refund take to reach my card?",
+                      "passed":  true,
+                      "status":  "insufficient_evidence",
+                      "selected_tools":  null,
+                      "used_tools":  [
+
+                                     ],
+                      "summary":  null,
+                      "sources":  null,
+                      "channel_revenue":  null,
+                      "seconds":  1.574
+                  }
+              ],
+    "final_vm_status":  "TERMINATED",
+    "video_https":  {
+                        "managed_evidence":  200,
+                        "architecture":  200,
+                        "recruiter":  200
+                    },
+    "final_stop_pacific":  "2026-12-03T20:54:24.629-08:00"
+}

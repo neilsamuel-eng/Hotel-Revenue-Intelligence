@@ -1,0 +1,18 @@
+[
+  {
+    "name": "shap",
+    "question": "Which booking feature had the highest mean absolute SHAP importance on the cancellation holdout? Give its numerical value and explain what it means for a hotel revenue analyst.",
+    "passed": true,
+    "shapMatch": true,
+    "valuesMatch": true,
+    "status": "answered",
+    "summary": "Lead time had the largest mean absolute SHAP attribution on the holdout (0.4965 in model-output units). Prioritize it when reviewing model scores; importance does not show whether a feature raises risk or causes cancellations.",
+    "sources": [
+      "mlflow:hotel-decision-models/1"
+    ],
+    "tools": [
+      "model_shap"
+    ],
+    "seconds": 3.707
+  }
+]
