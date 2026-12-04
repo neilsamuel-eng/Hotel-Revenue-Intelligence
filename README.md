@@ -23,39 +23,11 @@ All four WebM files are stored in this private repository. Download them while s
 - **ML and forecasting.** Compares Logistic Regression with calibrated LightGBM on a chronological holdout. The registered model supplies risk estimates, and the live SHAP capture explains what its strongest feature attribution means.
 - **AI Revenue Advisor.** Routes to analytics, model, and policy specialists. The recordings show numerical answers, citations, an explicit abstention and a simulated strategy that requires human approval.
 
-## Try the workbench
-
-The public replay uses packaged aggregates and makes zero backend calls. Build and run the static demo locally without cloud credentials or raw data:
-
-```sh
-npm --prefix ui ci
-npm --prefix ui run build
-python -m http.server 8527 --bind 127.0.0.1 --directory ui/out
-```
-
-Open `http://127.0.0.1:8527`. Change the hotel and month in Overview, compare scenarios in Decision Center, then open the Revenue Advisor to replay a recorded investigation. Live mode requires an expiring invitation and an active deployment. The validation VM is stopped between sessions.
-
 ## Architecture
 
-```mermaid
-flowchart LR
-    Data[Historical bookings] --> Batch[Spark and Delta]
-    Data --> Kafka[Kafka replay and event-time checkpoints]
-    Batch --> DW[dbt and DuckDB]
-    Batch --> BQ[BigQuery validation]
-    DW --> ML[MLflow registered models]
-    DW --> Web[Next.js static workbench]
-    UI[Invited browser] --> API[FastAPI and SSE]
-    API --> Graph[LangGraph supervisor and critic]
-    Graph --> Vertex[Vertex AI]
-    Graph --> MCP[Private MCP specialists]
-    MCP --> DW
-    MCP --> ML
-    MCP --> RAG[Docling, pgvector and reranking]
-    Graph --> PG[PostgreSQL checkpoints and audit]
-```
+![Stayline architecture showing Vertex AI and LangGraph orchestration, parallel analytics, model and policy specialists through private MCP, and the supporting data, ML and retrieval pipelines](docs/images/stayline-architecture.png)
 
-Spark/Delta and dbt handle batch transformations, Kafka simulates booking changes, and Airflow supports bounded backfills. Python runs LightGBM, Optuna, MLflow, policy retrieval, and the constrained simulator. The browser uses Next.js, TypeScript, Tailwind, and Recharts. Docker Compose, Caddy, and Terraform describe the single-VM deployment. The live advisor reads DuckDB. BigQuery was validated separately through a managed Parquet load and reconciliation.
+The advisor streams results through FastAPI. LangGraph and Vertex AI select which private MCP specialists to run in parallel. DuckDB serves analytics, MLflow supplies registered models, and Docling with pgvector supports policy retrieval. PostgreSQL persists scoped checkpoints and audit records. BigQuery was validated separately. [System design](docs/DESIGN.md)
 
 ## Measured results
 
