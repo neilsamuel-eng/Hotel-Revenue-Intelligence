@@ -6,6 +6,23 @@ Stayline helps a hotel revenue analyst evaluate a conference-weekend room rate a
 
 [Mobile ML Insights screenshot](docs/images/stayline-ml-mobile.png) · [System design](docs/DESIGN.md) · [Acceptance results](docs/PROMPT_03_ACCEPTANCE.md) · [Deployment guide](docs/MANAGED_OPERATIONS.md) · [Security review](docs/SECURITY_MAINTENANCE.md)
 
+## Walkthrough recordings
+
+All four WebM files are stored in this private repository. Download them while signed into an authorized GitHub account and open them in a browser or media player. Playback is independent of the Google Cloud VM.
+
+| Recording | What it shows |
+| --- | --- |
+| [Recruiter walkthrough](ui/public/walkthroughs/recruiter.webm) | Dashboard, ML diagnostics, decision workflow and guided replay. |
+| [Technical architecture walkthrough](ui/public/walkthroughs/architecture.webm) | Interactive diagrams for agents, MCP, retrieval, data, ML and deployment. |
+| [Managed agent demonstration](ui/public/walkthroughs/managed-evidence.webm) | A replay of actual managed answers, including the unanswered follow-up and the expected refund abstention. |
+| [Live SHAP agent execution](ui/public/walkthroughs/managed-shap-live.webm) | Authenticated browser capture of the real Vertex-planned investigation. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units. |
+
+## Demonstrated capabilities
+
+- **Revenue analytics.** Ranks booking channels by observed room revenue and shows the booking period and source. The dashboard withholds modeled RevPAR when synthetic room capacity is inconsistent with the observed data.
+- **ML and forecasting.** Compares Logistic Regression with calibrated LightGBM on a chronological holdout. The registered model supplies risk estimates, and the live SHAP capture explains what its strongest feature attribution means.
+- **AI Revenue Advisor.** Routes to analytics, model, and policy specialists. The recordings show numerical answers, citations, an explicit abstention and a simulated strategy that requires human approval.
+
 ## Try the workbench
 
 The public replay uses packaged aggregates and makes zero backend calls. Build and run the static demo locally without cloud credentials or raw data:
@@ -59,19 +76,8 @@ See [dataset acquisition and attribution](DATASETS.md) and the [local runtime in
 
 
 
-## Walkthrough recordings
-
-All four WebM files are stored in this private repository. Download them while signed into an authorized GitHub account and open them in a browser or media player. Playback is independent of the Google Cloud VM.
-
-| Recording | What it shows |
-| --- | --- |
-| [Recruiter walkthrough](ui/public/walkthroughs/recruiter.webm) | Dashboard, ML diagnostics, decision workflow and guided replay. |
-| [Technical architecture walkthrough](ui/public/walkthroughs/architecture.webm) | Interactive diagrams for agents, MCP, retrieval, data, ML and deployment. |
-| [Managed agent demonstration](ui/public/walkthroughs/managed-evidence.webm) | A replay of actual managed answers, including the unanswered follow-up and the expected refund abstention. |
-| [Live SHAP agent execution](ui/public/walkthroughs/managed-shap-live.webm) | Authenticated browser capture of the real Vertex-planned investigation. Lead time ranked first at 0.4965 mean absolute SHAP in model-output units. |
-
 ## Known limitations
 
 The owner accepted the cancellation-shock follow-up as a portfolio limitation. Six of seven recommended investigations produced verified managed outcomes. The live conference prerequisite in the last review stopped during planning, leaving the follow-up unverified. The registered model separately produced a cancellation-shock estimate, and the managed replay labels the missing live result. These historical measurements and synthetic simulations do not substantiate current hotel demand or real-world revenue uplift.
 
-Live access requires an operator-issued invite and a running VM. The static export and the four recordings can be viewed offline. See the [product acceptance evidence](docs/PRODUCT_QUALITY_ACCEPTANCE.md) and [deployment and restart instructions](docs/MANAGED_OPERATIONS.md).
+The recordings and static export are the portfolio entry points. The managed endpoint and operator access details stay in private operational configuration. See the [product acceptance evidence](docs/PRODUCT_QUALITY_ACCEPTANCE.md) and [deployment and restart instructions](docs/MANAGED_OPERATIONS.md).
