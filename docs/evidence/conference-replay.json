@@ -1,0 +1,161 @@
+[
+  {
+    "event": "progress",
+    "data": {
+      "stage": "plan"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "dispatch"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "model"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "analytics"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "policy"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "assess"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "dispatch"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "policy"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "assess"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "optimization"
+    }
+  },
+  {
+    "event": "progress",
+    "data": {
+      "stage": "critic"
+    }
+  },
+  {
+    "event": "result",
+    "data": {
+      "status": "approval_required",
+      "scenario": "conference",
+      "strategy": {
+        "optimized": {
+          "strategy": {
+            "price": 200,
+            "booking_limit": 112
+          },
+          "expected_net_revenue": 13872.888400000002,
+          "revenue_p05": 12553.8,
+          "revenue_p95": 15115.8,
+          "displacement_probability": 0.0,
+          "expected_occupancy": 0.8325066666666666
+        },
+        "baseline": {
+          "strategy": {
+            "price": 150,
+            "booking_limit": 100
+          },
+          "expected_net_revenue": 9336.216400000001,
+          "revenue_p05": 8412.6,
+          "revenue_p95": 10285.8,
+          "displacement_probability": 0.0,
+          "expected_occupancy": 0.7434566666666668
+        },
+        "scenario": "conference",
+        "date": "2017-09-01",
+        "hotel": "city",
+        "source": "mlflow:hotel-decision-models/1",
+        "currency": "EUR",
+        "synthetic_elasticity": true,
+        "existing_rates_fixed": true
+      },
+      "strategy_hash": "042a912c6aae7fcb8e1fea12045f499a4c6cbd20493a3930dd3311aa90033330",
+      "citations": {
+        "policy": [
+          {
+            "document_id": "48114a8b834744d8-city:0",
+            "source": "city-cancellation.html",
+            "section": "Synthetic test policy / Flexible reservations",
+            "quote": "Flexible rates may be cancelled without penalty until 48 hours before arrival. After the deadline the first night is charged.",
+            "effective": "2015-07-01",
+            "parent_context": "Synthetic test policy / Flexible reservations\n\nFlexible rates may be cancelled without penalty until 48 hours before arrival. After the deadline the first night is charged."
+          },
+          {
+            "document_id": "b07ce9ceeea9f137-city:0",
+            "source": "city-inventory.html",
+            "section": "Synthetic test policy / Overbooking limits",
+            "quote": "Physical inventory is 100 rooms. Never accept more than 12 bookings over physical capacity. Reject any strategy above 5 percent simulated displacement probability.",
+            "effective": "2015-07-01",
+            "parent_context": "Synthetic test policy / Overbooking limits\n\nPhysical inventory is 100 rooms. Never accept more than 12 bookings over physical capacity. Reject any strategy above 5 percent simulated displacement probability.\n\n|   Capacity |   Extra booking limit |\n|------------|-----------------------|\n|        100 |                    12 |"
+          },
+          {
+            "document_id": "98a12ac2b33d22b5-city:0",
+            "source": "city-pricing.html",
+            "section": "Synthetic test policy / Price guardrails",
+            "quote": "Quote EUR 120 to EUR 200 for new bookings only. Confirmed reservations keep their original rate.",
+            "effective": "2015-07-01",
+            "parent_context": "Synthetic test policy / Price guardrails\n\nQuote EUR 120 to EUR 200 for new bookings only. Confirmed reservations keep their original rate."
+          }
+        ],
+        "historical": "warehouse:hotel_stay_metrics",
+        "forecast": "mlflow:hotel-decision-models/1",
+        "market": "scenario:synthetic_conference"
+      },
+      "tools_used": [
+        "daily_metrics",
+        "inventory",
+        "market_events",
+        "cancellation_predict",
+        "demand_forecast",
+        "search_policies",
+        "search_policies",
+        "optimize_strategy",
+        "validate_strategy",
+        "propose_strategy"
+      ]
+    }
+  },
+  {
+    "event": "complete",
+    "data": {}
+  },
+  {
+    "event": "approval",
+    "data": {
+      "status": "applied",
+      "simulated": true
+    }
+  }
+]

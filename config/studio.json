@@ -1,0 +1,10 @@
+{
+ "seed": 42,
+ "flexible_cancellation_hours": 48,
+ "conference_hotel_id":"city",
+ "hotels": {"City Hotel":"city","Resort Hotel":"resort"},
+ "default_currency": "EUR",
+ "conference": {"capacity": 100, "existing_rates": [120, 130, 145], "synthetic_bookings": [{"lead_time":12,"nights":2,"adults":2,"children":0},{"lead_time":26,"nights":2,"adults":2,"children":0},{"lead_time":48,"nights":2,"adults":2,"children":0}], "commission": 0.16, "relocation_cost": 280, "elasticity": 1.2, "reference_rate": 150, "min_rate": 120, "max_rate": 200, "max_extra_inventory": 12, "max_displacement_probability": 0.05, "cancellation_shock": 0.20, "competitor_rate": 135},
+ "knowledge":{"dimensions":384,"top_k":5,"max_characters":40000}
+}
+

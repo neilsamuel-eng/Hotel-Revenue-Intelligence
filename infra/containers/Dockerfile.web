@@ -1,0 +1,7 @@
+FROM caddy:2.11.9-alpine
+RUN apk upgrade --no-cache
+COPY . /srv/
+RUN mkdir -p /data /config && chown -R 10001:10001 /data /config && cp /usr/bin/caddy /usr/local/bin/caddy-rootless
+USER 10001:10001
+ENTRYPOINT ["/usr/local/bin/caddy-rootless"]
+CMD ["run","--config","/etc/caddy/Caddyfile","--adapter","caddyfile"]

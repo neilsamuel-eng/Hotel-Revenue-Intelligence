@@ -1,0 +1,18 @@
+hotel_revenue:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('HOTEL_DUCKDB', 'data/local/hotel.duckdb') }}"
+      schema: hotel
+      threads: 2
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('HOTEL_GCP_PROJECT', 'configure-personal-project') }}"
+      dataset: "{{ env_var('HOTEL_BIGQUERY_DATASET', 'hotel_analytics') }}"
+      location: "{{ env_var('HOTEL_BIGQUERY_LOCATION', 'us-central1') }}"
+      threads: 2
+      priority: batch
+      job_execution_timeout_seconds: 90
+

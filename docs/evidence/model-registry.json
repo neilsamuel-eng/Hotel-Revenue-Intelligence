@@ -1,0 +1,17 @@
+{
+  "name": "hotel-decision-models",
+  "model_version": 1,
+  "status": "READY",
+  "run_id": "b22fb2fbc9114cbcb323ddfbcf36100a",
+  "artifact_sha256": "ac2d3d7c3b744dda8d9c902722e9bd829e009a728577dfcbade5dc2eb1a4b43f",
+  "tracking_and_registry_backend": "local SQLite",
+  "single_and_batch_probability": 0.30066127657639535,
+  "isolated_version_test": {
+    "versions": [
+      "1",
+      "2"
+    ],
+    "distinct_checksums": true,
+    "both_versions_loaded_with_checksum_verification": true
+  }
+}

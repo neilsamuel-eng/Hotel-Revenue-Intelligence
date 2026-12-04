@@ -1,0 +1,17 @@
+**
+!pyproject.toml
+!hotel_studio
+!hotel_studio/**
+!config
+!config/**
+!warehouse
+!warehouse/**
+!orchestration
+!orchestration/**
+!infra
+!infra/containers
+!infra/containers/**
+!infra/postgres
+!infra/postgres/**
+!scripts
+!scripts/managed_warehouse_smoke.py

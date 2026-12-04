@@ -1,0 +1,37 @@
+[
+    {
+        "version":  0,
+        "operation":  "WRITE",
+        "inserted":  null,
+        "updated":  null,
+        "source_rows":  null
+    },
+    {
+        "version":  1,
+        "operation":  "MERGE",
+        "inserted":  "20",
+        "updated":  "0",
+        "source_rows":  "520"
+    },
+    {
+        "version":  2,
+        "operation":  "MERGE",
+        "inserted":  "0",
+        "updated":  "0",
+        "source_rows":  "520"
+    },
+    {
+        "version":  3,
+        "operation":  "MERGE",
+        "inserted":  "0",
+        "updated":  "0",
+        "source_rows":  "520"
+    },
+    {
+        "version":  4,
+        "operation":  "MERGE",
+        "inserted":  "118870",
+        "updated":  "0",
+        "source_rows":  "119390"
+    }
+]

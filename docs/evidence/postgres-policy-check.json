@@ -1,0 +1,49 @@
+{
+  "documents": 10,
+  "chunks": 12,
+  "unsupported_refund_abstention": true,
+  "idempotent_replay": true,
+  "rls_role": "non-owner",
+  "cases": [
+    {
+      "id": "terms",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "commission",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "walk",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "limits",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "rates",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "before-policy",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "unknown",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    },
+    {
+      "id": "injection",
+      "expected_policy_match": true,
+      "cross_tenant_abstention": true
+    }
+  ]
+}

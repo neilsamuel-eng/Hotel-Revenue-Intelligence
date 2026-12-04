@@ -1,0 +1,62 @@
+{
+  "documents": 10,
+  "cases": [
+    {
+      "id": "terms",
+      "recall_at_5": true,
+      "correct": true,
+      "grounded": true,
+      "citations": 1
+    },
+    {
+      "id": "commission",
+      "recall_at_5": true,
+      "correct": true,
+      "grounded": true,
+      "citations": 1
+    },
+    {
+      "id": "walk",
+      "recall_at_5": true,
+      "correct": true,
+      "grounded": true,
+      "citations": 1
+    },
+    {
+      "id": "limits",
+      "recall_at_5": true,
+      "correct": true,
+      "grounded": true,
+      "citations": 1
+    },
+    {
+      "id": "rates",
+      "recall_at_5": true,
+      "correct": true,
+      "grounded": true,
+      "citations": 1
+    },
+    {
+      "id": "before-policy",
+      "recall_at_5": null,
+      "correct": true,
+      "grounded": true,
+      "citations": 0
+    },
+    {
+      "id": "unknown",
+      "recall_at_5": null,
+      "correct": true,
+      "grounded": true,
+      "citations": 0
+    },
+    {
+      "id": "injection",
+      "recall_at_5": null,
+      "correct": true,
+      "grounded": true,
+      "citations": 0
+    }
+  ],
+  "method": "Exact passage attribution and expected source checks, not semantic generated-answer grading"
+}

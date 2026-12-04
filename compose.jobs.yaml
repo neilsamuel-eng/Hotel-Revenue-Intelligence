@@ -1,0 +1,56 @@
+x-jobs: &jobs
+  image: hotel-workbench-jobs:local
+  build:
+    context: .
+    dockerfile: infra/containers/Dockerfile.jobs
+  user: "10001:10001"
+  init: true
+  mem_limit: 2900m
+  volumes:
+    - ./data:/app/data
+  networks: [backend, frontend]
+  environment: &job-environment
+    DBT_TARGET_PATH: /tmp/dbt-target
+    DBT_LOG_PATH: /tmp/dbt-log
+    HOTEL_DELTA_JARS: /app/data/local/jars
+    HOTEL_DUCKDB: /app/data/local/hotel-jobs.duckdb
+
+services:
+  spark:
+    <<: *jobs
+    profiles: [spark]
+    command: ["python", "-m", "hotel_studio.delta_batch"]
+  airflow:
+    <<: *jobs
+    profiles: [airflow]
+    environment:
+      <<: *job-environment
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /app/orchestration
+    command: ["sh", "-ec", "airflow db migrate && airflow dags test booking_warehouse 2025-01-01 --conf '{\"row_limit\":520}'"]
+  kafka:
+    image: apache/kafka:3.9.0
+    profiles: [kafka]
+    networks: [backend]
+    mem_limit: 768m
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.22.0
+    profiles: [mlflow]
+    networks: [backend]
+    mem_limit: 768m
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////runtime/mlflow.db", "--artifacts-destination", "/runtime/artifacts"]
+    volumes:
+      - hotel-mlflow:/runtime
+
+volumes:
+  hotel-mlflow: {}

@@ -1,0 +1,7 @@
+[
+ {"id":"cancellation","section":"Flexible reservations","aliases":["cancellation","cancel","refund"],"text":"Flexible rates may be cancelled without penalty until {cancellation_hours} hours before arrival. After the deadline the first night is charged."},
+ {"id":"commission","section":"OTA commission","aliases":["ota","commission","distribution"],"text":"Commission is {commission_percent} percent of fulfilled room charges. Cancelled bookings do not incur commission."},
+ {"id":"relocation","section":"Guest relocation","aliases":["relocation","displaced","walk"],"text":"Relocate a displaced guest to an equivalent room. Budget {currency} {relocation} per displaced reservation, including transport."},
+ {"id":"pricing","section":"Price guardrails","aliases":["price","pricing","reprice","rate"],"text":"Quote {currency} {min_rate} to {currency} {max_rate} for new bookings only. Confirmed reservations keep their original rate."},
+ {"id":"inventory","section":"Overbooking limits","aliases":["inventory","booking limit","overbooking","capacity"],"text":"Physical inventory is {capacity} rooms. Never accept more than {extra_inventory} bookings over physical capacity. Reject any strategy above {displacement_percent} percent simulated displacement probability."}
+]

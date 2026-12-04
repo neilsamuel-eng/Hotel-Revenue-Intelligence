@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: ingested
+    schema: "{{ env_var('HOTEL_BIGQUERY_INGEST', 'hotel_ingested') }}"
+    tables:
+      - name: bookings
+      - name: inventory
+

@@ -1,0 +1,103 @@
+name: hotel-workbench
+x-backend: &backend
+  image: hotel-workbench-backend:local
+  build:
+    context: .
+    dockerfile: infra/containers/Dockerfile.backend
+  user: "10001:10001"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:size=512m]
+  mem_limit: 2400m
+  environment: &backend-env
+    HOTEL_DATABASE_DSN: "${HOTEL_DATABASE_DSN:?Use the isolated runtime database}"
+    HOTEL_SIGNING_KEY: "${HOTEL_SIGNING_KEY:?Set a private signing key}"
+    HOTEL_PORTABLE_MODELS: "1"
+    HOTEL_POLICY_CACHE: /tmp/hotel-policies
+    HOTEL_MCP_URL: http://advisor-mcp:8561
+    HOTEL_PRIVATE_MCP: "1"
+    HOTEL_POLICY_BACKEND: postgres
+    HOTEL_WARM_POLICIES: "1"
+    OMP_NUM_THREADS: "2"
+    MKL_NUM_THREADS: "2"
+    OPENBLAS_NUM_THREADS: "2"
+    TOKENIZERS_PARALLELISM: "false"
+    HOTEL_ADVISOR_MODE: "${HOTEL_ADVISOR_MODE:-local}"
+    HOTEL_VERTEX_PROJECT: "${HOTEL_VERTEX_PROJECT:-}"
+    HOTEL_VERTEX_LOCATION: "${HOTEL_VERTEX_LOCATION:-global}"
+    HOTEL_VERTEX_MODEL: "${HOTEL_VERTEX_MODEL:-}"
+  volumes:
+    - ./data/local/serving:/app/data:ro
+  depends_on:
+    advisor-db:
+      condition: service_healthy
+
+services:
+  advisor-db:
+    image: hotel-workbench-postgres:local
+    build:
+      context: .
+      dockerfile: infra/containers/Dockerfile.postgres
+    environment:
+      POSTGRES_DB: hotel
+      POSTGRES_PASSWORD: "${HOTEL_DB_ADMIN_PASSWORD:?Set an isolated database bootstrap password}"
+      HOTEL_APP_DB_PASSWORD: "${HOTEL_APP_DB_PASSWORD:?Set an isolated runtime database password}"
+    volumes:
+      - hotel-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d hotel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    networks: [backend]
+  advisor-mcp:
+    <<: *backend
+    command: ["mcp", "--container"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client;c=http.client.HTTPConnection('127.0.0.1',8561,timeout=2);c.request('GET','/analytics/');assert c.getresponse().status==401"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 90s
+  advisor-api:
+    <<: *backend
+    command: ["api", "--container"]
+    networks: [backend, frontend]
+    depends_on:
+      advisor-db: {condition: service_healthy}
+      advisor-mcp: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;assert urllib.request.urlopen('http://127.0.0.1:8560/health',timeout=2).status==200"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    image: hotel-workbench-web:local
+    build:
+      context: ui/out
+      dockerfile: ../../infra/containers/Dockerfile.web
+    environment:
+      HOTEL_SITE_HOST: "${HOTEL_SITE_HOST:-localhost}"
+    ports:
+      - "${HOTEL_BIND_ADDRESS:-127.0.0.1}:${HOTEL_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./infra/containers/Caddyfile:/etc/caddy/Caddyfile:ro
+      - hotel-caddy-data:/data
+      - hotel-caddy-config:/config
+    cap_drop: [ALL]
+    mem_limit: 192m
+    networks: [frontend]
+    depends_on:
+      advisor-api: {condition: service_healthy}
+
+networks:
+  backend: {internal: true}
+  frontend: {}
+volumes:
+  hotel-postgres: {}
+  hotel-caddy-data: {}
+  hotel-caddy-config: {}

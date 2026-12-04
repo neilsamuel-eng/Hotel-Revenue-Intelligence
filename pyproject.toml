@@ -1,0 +1,27 @@
+[project]
+name = "hotel-revenue-intelligence"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+ "pandas==2.2.3", "numpy==2.2.6", "pyarrow==26.0.1", "scikit-learn==1.6.1",
+ "lightgbm==4.6.0", "shap==0.47.2", "optuna==4.3.0", "mlflow-skinny==2.22.0",
+ "SQLAlchemy==2.0.41", "alembic==1.16.2",
+ "joblib==1.4.2", "duckdb==1.2.2", "dbt-duckdb==1.9.3",
+ "dbt-bigquery==1.9.2", "delta-spark==3.3.0", "pyspark==3.5.5",
+ "confluent-kafka==2.8.2", "psycopg[binary]==3.3.9",
+]
+[project.optional-dependencies]
+application = ["pydantic==2.14.4", "mcp==1.30.0", "langgraph==1.2.25", "langgraph-checkpoint==4.3.2", "langgraph-checkpoint-postgres==3.2.1", "fastapi==0.165.1", "starlette==1.10.0", "uvicorn==0.55.0", "httpx==0.28.1"]
+development = ["pytest==8.3.5", "ruff==0.11.13"]
+orchestration = ["apache-airflow==2.10.5; sys_platform != 'win32'"]
+documents = ["docling==2.156.0", "sentence-transformers==6.3.0", "google-auth==2.40.3", "requests==2.34.2"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["hotel_studio*"]

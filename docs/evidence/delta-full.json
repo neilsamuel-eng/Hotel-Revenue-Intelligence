@@ -1,0 +1,9 @@
+{
+  "batch_rows": 119390,
+  "silver_rows": 119390,
+  "partitions": {
+    "city": 79330,
+    "resort": 40060
+  },
+  "version": 4
+}

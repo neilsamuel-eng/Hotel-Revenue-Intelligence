@@ -1,0 +1,85 @@
+{
+  "currency": "EUR",
+  "demand_proxy": 184.52957470101148,
+  "arrival_date": "2017-09-01",
+  "existing_rates_are_fixed": true,
+  "provenance": "Arrival-cohort forecast and fitted cancellation probabilities; synthetic policy and price response.",
+  "causal_uplift_claim": false,
+  "scenarios": {
+    "conference": {
+      "baseline": {
+        "strategy": {
+          "price": 150,
+          "booking_limit": 100
+        },
+        "expected_net_revenue": 9336.216400000001,
+        "revenue_p05": 8412.6,
+        "revenue_p95": 10285.8,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.7434566666666668
+      },
+      "optimized": {
+        "strategy": {
+          "price": 200,
+          "booking_limit": 112
+        },
+        "expected_net_revenue": 13872.888400000002,
+        "revenue_p05": 12553.8,
+        "revenue_p95": 15115.8,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.8325066666666666
+      },
+      "counterfactual_net_difference": 4536.6720000000005
+    },
+    "cancellation_shock": {
+      "baseline": {
+        "strategy": {
+          "price": 150,
+          "booking_limit": 100
+        },
+        "expected_net_revenue": 6893.370400000001,
+        "revenue_p05": 5892.599999999999,
+        "revenue_p95": 7912.799999999999,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.54958
+      },
+      "optimized": {
+        "strategy": {
+          "price": 200,
+          "booking_limit": 112
+        },
+        "expected_net_revenue": 10222.2484,
+        "revenue_p05": 8790.6,
+        "revenue_p95": 11655.0,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.6152066666666667
+      },
+      "counterfactual_net_difference": 3328.8779999999997
+    },
+    "competitor_rate": {
+      "baseline": {
+        "strategy": {
+          "price": 135.0,
+          "booking_limit": 100
+        },
+        "expected_net_revenue": 8427.2776,
+        "revenue_p05": 7589.4,
+        "revenue_p95": 9189.6,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.7437433333333334
+      },
+      "optimized": {
+        "strategy": {
+          "price": 200,
+          "booking_limit": 112
+        },
+        "expected_net_revenue": 13652.360400000001,
+        "revenue_p05": 12089.7,
+        "revenue_p95": 15052.8,
+        "displacement_probability": 0.0,
+        "expected_occupancy": 0.81938
+      },
+      "counterfactual_net_difference": 5225.082800000002
+    }
+  }
+}

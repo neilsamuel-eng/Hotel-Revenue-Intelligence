@@ -1,0 +1,11 @@
+name: hotel_revenue
+version: '1.0'
+config-version: 2
+profile: hotel_revenue
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+models:
+  hotel_revenue:
+    +materialized: table
+

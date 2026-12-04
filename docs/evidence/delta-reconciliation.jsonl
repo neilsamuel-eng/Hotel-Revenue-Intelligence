@@ -1,0 +1,3 @@
+{"batch_rows": 500, "silver_rows": 500, "partitions": {"city": 446, "resort": 54}, "version": 0}
+{"batch_rows": 520, "silver_rows": 520, "partitions": {"city": 464, "resort": 56}, "version": 1}
+{"batch_rows": 520, "silver_rows": 520, "partitions": {"city": 464, "resort": 56}, "version": 2}

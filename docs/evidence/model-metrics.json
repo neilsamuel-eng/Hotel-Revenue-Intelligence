@@ -1,0 +1,104 @@
+{
+  "cancellation": {
+    "logistic": {
+      "pr_auc": 0.3319928146924409,
+      "roc_auc": 0.5913367331387474,
+      "brier": 0.1943730344327874
+    },
+    "calibrated_lightgbm": {
+      "pr_auc": 0.38065582966167255,
+      "roc_auc": 0.6692754531467145,
+      "brier": 0.1836377844940545
+    },
+    "uncalibrated_lightgbm": {
+      "pr_auc": 0.38065582966167255,
+      "roc_auc": 0.6692754531467145,
+      "brier": 0.1833574618694514
+    },
+    "partitions": [
+      {
+        "count": 74344,
+        "positive_rate": 0.36200634886473687,
+        "first": "2013-06-24 00:00:00",
+        "last": "2016-11-27 00:00:00"
+      },
+      {
+        "count": 13518,
+        "positive_rate": 0.29227696404793607,
+        "first": "2016-11-29 00:00:00",
+        "last": "2017-04-24 00:00:00"
+      },
+      {
+        "count": 7106,
+        "positive_rate": 0.26949057134815646,
+        "first": "2017-04-26 00:00:00",
+        "last": "2017-08-31 00:00:00"
+      }
+    ],
+    "shap_mean_absolute": {
+      "hotel__hotel_id_city": 0.17983959770660335,
+      "hotel__hotel_id_resort": 0.00044989362759745386,
+      "numbers__lead_time": 0.4964797906486075,
+      "numbers__nights": 0.08018070731125172,
+      "numbers__adults": 0.023625370517347668,
+      "numbers__children": 0.015436776195937228,
+      "numbers__month": 0.03287532249128548
+    },
+    "drift": {
+      "lead_time": {
+        "train_mean": 102.274063811471,
+        "holdout_mean": 26.927807486631018,
+        "holdout_outside_train_p05_p95": 0.0
+      },
+      "nights": {
+        "train_mean": 3.3453136769611533,
+        "holdout_mean": 2.779059949338587,
+        "holdout_outside_train_p05_p95": 0.028285955530537574
+      },
+      "adults": {
+        "train_mean": 1.845582696653395,
+        "holdout_mean": 1.8436532507739938,
+        "holdout_outside_train_p05_p95": 0.07725865465803547
+      },
+      "children": {
+        "train_mean": 0.09025610674701388,
+        "holdout_mean": 0.15508021390374332,
+        "holdout_outside_train_p05_p95": 0.04742471151139882
+      },
+      "month": {
+        "train_mean": 7.248264822985043,
+        "holdout_mean": 6.678862932732902,
+        "holdout_outside_train_p05_p95": 0.0
+      }
+    },
+    "trials": 4,
+    "tuning_fold_counts": {
+      "fit": 43205,
+      "validation": 13439
+    },
+    "best_params": {
+      "n_estimators": 70,
+      "num_leaves": 15
+    }
+  },
+  "forecast": {
+    "holdout_days": 56,
+    "selection": "hist_gradient",
+    "grain": "daily arrival cohorts for the configured conference hotel",
+    "seasonal_naive": {
+      "mae": 25.482142857142858,
+      "wape": 0.23815086782376502
+    },
+    "hist_gradient": {
+      "mae": 26.41760040232912,
+      "wape": 0.24689346170401047
+    },
+    "scenario_forecast": {
+      "arrival_date": "2017-09-01",
+      "bookings": 187.52957470101148
+    }
+  },
+  "version": "ac2d3d7c3b744dda8d9c902722e9bd829e009a728577dfcbade5dc2eb1a4b43f",
+  "artifact_reload": "PASS",
+  "observational_data": true
+}

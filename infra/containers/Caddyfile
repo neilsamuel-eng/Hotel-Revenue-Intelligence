@@ -1,0 +1,27 @@
+{
+    https_port 8443
+    auto_https disable_redirects
+    admin off
+}
+
+{$HOTEL_SITE_HOST:localhost} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        X-Frame-Options DENY
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+    handle_path /api/* {
+        request_body {
+            max_size 8KB
+        }
+        reverse_proxy advisor-api:8560 {
+            flush_interval -1
+        }
+    }
+    handle {
+        root * /srv
+        file_server
+    }
+}

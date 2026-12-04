@@ -1,0 +1,3 @@
+{'applied': 20}
+{'replayed_offset': 20}
+reconciled 10 bookings, 20 unique lifecycle events

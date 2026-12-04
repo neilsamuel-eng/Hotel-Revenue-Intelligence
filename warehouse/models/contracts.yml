@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: stg_bookings
+    columns:
+      - name: booking_id
+        data_tests: [unique, not_null]
+      - name: hotel_id
+        data_tests:
+          - relationships:
+              to: ref('dim_hotel')
+              field: hotel_id
+      - name: canceled
+        data_tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+  - name: fct_bookings
+    config:
+      contract:
+        enforced: true
+    columns:
+      - {name: booking_id, data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"}
+      - {name: hotel_id, data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"}
+      - {name: arrival, data_type: date}
+      - {name: booked_at, data_type: date}
+      - {name: lead_time, data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"}
+      - {name: nights, data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"}
+      - {name: canceled, data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"}
+      - {name: observed_room_revenue, data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"}
+  - name: dim_hotel
+    columns:
+      - name: hotel_id
+        data_tests: [unique, not_null]
+

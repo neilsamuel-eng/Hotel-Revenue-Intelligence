@@ -1,0 +1,53 @@
+{
+  "model.hotel_revenue.dim_hotel": [
+    "model.hotel_revenue.stg_inventory"
+  ],
+  "model.hotel_revenue.fct_bookings": [
+    "model.hotel_revenue.int_booking_revenue"
+  ],
+  "model.hotel_revenue.int_booking_revenue": [
+    "model.hotel_revenue.stg_bookings"
+  ],
+  "model.hotel_revenue.booking_pace": [
+    "model.hotel_revenue.fct_bookings"
+  ],
+  "model.hotel_revenue.hotel_arrival_metrics": [
+    "model.hotel_revenue.fct_bookings",
+    "model.hotel_revenue.dim_hotel"
+  ],
+  "model.hotel_revenue.hotel_stay_metrics": [
+    "model.hotel_revenue.stg_bookings",
+    "model.hotel_revenue.dim_hotel"
+  ],
+  "model.hotel_revenue.stg_bookings": [],
+  "model.hotel_revenue.stg_inventory": [],
+  "snapshot.hotel_revenue.hotel_inventory": [
+    "model.hotel_revenue.stg_inventory"
+  ],
+  "test.hotel_revenue.booking_dates": [
+    "model.hotel_revenue.fct_bookings"
+  ],
+  "test.hotel_revenue.booking_reconciliation": [
+    "model.hotel_revenue.stg_bookings",
+    "model.hotel_revenue.fct_bookings"
+  ],
+  "test.hotel_revenue.unique_stg_bookings_booking_id.4153f43810": [
+    "model.hotel_revenue.stg_bookings"
+  ],
+  "test.hotel_revenue.not_null_stg_bookings_booking_id.dd6f2151ea": [
+    "model.hotel_revenue.stg_bookings"
+  ],
+  "test.hotel_revenue.relationships_stg_bookings_hotel_id__hotel_id__ref_dim_hotel_.0ea76a597f": [
+    "model.hotel_revenue.dim_hotel",
+    "model.hotel_revenue.stg_bookings"
+  ],
+  "test.hotel_revenue.accepted_values_stg_bookings_canceled__False__0__1.900985f79c": [
+    "model.hotel_revenue.stg_bookings"
+  ],
+  "test.hotel_revenue.unique_dim_hotel_hotel_id.aa084cfd7d": [
+    "model.hotel_revenue.dim_hotel"
+  ],
+  "test.hotel_revenue.not_null_dim_hotel_hotel_id.367e0c818b": [
+    "model.hotel_revenue.dim_hotel"
+  ]
+}

@@ -1,0 +1,12 @@
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 AIRFLOW_HOME=/tmp/airflow SPARK_LOCAL_IP=127.0.0.1 HOME=/tmp JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+COPY pyproject.toml /tmp/project.toml
+RUN python -c "from pathlib import Path; import tomllib; p=tomllib.loads(Path('/tmp/project.toml').read_text())['project']; n={'pandas','numpy','pyarrow','dbt-duckdb','dbt-bigquery','delta-spark','pyspark','confluent-kafka'}; Path('/tmp/jobs.txt').write_text(chr(10).join([x for x in p['dependencies'] if x.split('==')[0] in n]+p['optional-dependencies']['orchestration']))" && python -m pip install --no-cache-dir -r /tmp/jobs.txt
+COPY config /app/config
+COPY hotel_studio /app/hotel_studio
+COPY orchestration /app/orchestration
+COPY warehouse /app/warehouse
+COPY scripts/managed_warehouse_smoke.py /app/scripts/managed_warehouse_smoke.py
+USER 10001:10001
